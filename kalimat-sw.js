@@ -1,6 +1,7 @@
 /* كلمات Kalimat — service worker
    غيّر رقم الإصدار أدناه كلما عدّلت أي ملف (الشعار مثلاً) ليتحدّث عند المستخدمين. */
-const CACHE = "klm2-v3";
+const CACHE = "klm2-v5";
+const FONTS = "klmfonts-v1"; /* ذاكرة الخطوط منفصلة: لا تُمسح عند تحديث الإصدار */
 const SHELL = [
   "./",
   "index.html",
@@ -31,7 +32,10 @@ self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;
+  if (url.origin !== self.location.origin) {
+    if (url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com") e.respondWith(fontFetch(e, req));
+    return;
+  }
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
     const hit = await cache.match(req, { ignoreSearch: true });
@@ -45,3 +49,14 @@ self.addEventListener("fetch", (e) => {
     return Response.error();
   })());
 });
+
+/* الخطوط من Google: تُخزَّن عند أول تحميل وتُعرض دون إنترنت */
+async function fontFetch(e, req) {
+  const cache = await caches.open(FONTS);
+  const hit = await cache.match(req, { ignoreVary: true });
+  const net = fetch(req)
+    .then((res) => { if (res && (res.ok || res.type === "opaque")) { try { cache.put(req, res.clone()).catch(() => {}); } catch (err) { /* ignore */ } } return res; })
+    .catch(() => null);
+  if (hit) { e.waitUntil(net); return hit; }
+  return (await net) || Response.error();
+}
