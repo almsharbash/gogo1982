@@ -1,6 +1,6 @@
 /* كلمات Kalimat — service worker
    غيّر رقم الإصدار أدناه كلما عدّلت أي ملف (الشعار مثلاً) ليتحدّث عند المستخدمين. */
-const CACHE = "klm2-v28";
+const CACHE = "klm2-v29";
 const FONTS = "klmfonts-v1"; /* ذاكرة الخطوط منفصلة: لا تُمسح عند تحديث الإصدار */
 const SHELL = [
   "./",
